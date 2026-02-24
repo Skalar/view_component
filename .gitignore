@@ -46,3 +46,4 @@ build-iPhoneSimulator/
 
 # Appraisal
 /gemfiles/.bundle/
+.direnv

@@ -831,4 +831,21 @@ class SlotableTest < ViewComponent::TestCase
 
     assert_selector(".breadcrumb.active")
   end
+
+  def test_slot_can_be_overridden_in_before_render
+    render_inline(SlotOverrideBeforeRenderComponent.new(cms_heading: "CMS Heading")) do |c|
+      c.with_heading { "Default Heading" }
+    end
+
+    assert_text "CMS Heading"
+    assert_no_text "Default Heading"
+  end
+
+  def test_slot_is_preserved_when_not_overridden_in_before_render
+    render_inline(SlotOverrideBeforeRenderComponent.new) do |c|
+      c.with_heading { "Default Heading" }
+    end
+
+    assert_text "Default Heading"
+  end
 end

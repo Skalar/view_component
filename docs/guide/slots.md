@@ -171,6 +171,46 @@ end
 <% end %>
 ```
 
+## Overriding slots in before_render
+
+For `renders_one` slots, it's possible to replace any content previously set by the caller from within `before_render`. Because the caller's render block is evaluated lazily (the first time a slot is accessed during template rendering), `content` must be called first to force that evaluation, after which `with_*` can safely replace the slot:
+
+```ruby
+# page_component.rb
+class PageComponent < ViewComponent::Base
+  renders_one :heading
+
+  def initialize(cms_content: nil)
+    @cms_content = cms_content
+  end
+
+  def before_render
+    # content must be called first to populate any caller-provided slots,
+    # so the override below takes effect.
+    content
+    with_heading { @cms_content } if @cms_content
+  end
+end
+```
+
+Note: this only applies to `renders_one` slots. For `renders_many` slots, `with_*` appends rather than replaces.
+
+The same approach works for overriding the component's block content (`content`). Because `content` memoizes the result of evaluating the render-in block into `@__vc_content`, it can be replaced directly after `content` is called:
+
+```ruby
+# page_component.rb
+class PageComponent < ViewComponent::Base
+  def initialize(cms_content: nil)
+    @cms_content = cms_content
+  end
+
+  def before_render
+    content
+    @__vc_content = @cms_content if @cms_content
+  end
+end
+```
+
 ## Lambda slots
 
 It's also possible to define a slot as a lambda that returns content to be rendered (either a string or a ViewComponent instance). Lambda slots are useful in cases where writing another component may be unnecessary, such as working with helpers like `content_tag` or as wrappers for another ViewComponent with specific default values:

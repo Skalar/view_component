@@ -1386,4 +1386,21 @@ class RenderingTest < ViewComponent::TestCase
 
     assert_selector("div", text: I18n.t("rendering_test.i18n_test_component.message"))
   end
+
+  def test_content_can_be_overridden_in_before_render
+    render_inline(ContentOverrideBeforeRenderComponent.new(cms_content: "CMS Content")) do
+      "Default Content"
+    end
+
+    assert_text "CMS Content"
+    assert_no_text "Default Content"
+  end
+
+  def test_content_is_preserved_when_not_overridden_in_before_render
+    render_inline(ContentOverrideBeforeRenderComponent.new) do
+      "Default Content"
+    end
+
+    assert_text "Default Content"
+  end
 end
